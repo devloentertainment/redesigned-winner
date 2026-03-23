@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatroom</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="header">
+        <h1>💬 Chatroom</h1>
+        <div style="display: flex; align-items: center; gap: 1rem;">
+            <div class="connection-status">
+                <span class="status-dot" id="statusDot"></span>
+                <span id="connectionStatus">Connecting...</span>
+            </div>
+            <div style="position: relative;">
+                <button class="settings-btn" onclick="toggleSettings()" title="Settings">
+                    ⚙️
+                </button>
+                <span class="notification-badge" id="settingsBadge" style="display: none;">!</span>
+            </div>
+            <div class="user-info">
+                <span class="user-avatar" id="userAvatar">😀</span>
+                <span class="user-name" id="userName">User</span>
+                <button class="leave-btn" onclick="leaveChatroom()">Leave</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="chat-container">
+        <div class="messages-container">
+            <div class="messages" id="messages">
+                <!-- Messages will be added here -->
+            </div>
+            <div class="typing-indicator" id="typingIndicator" style="display: none;">
+                Someone is typing...
+            </div>
+            <div class="input-container">
+                <input type="file" id="imageInput" class="file-input" accept="image/*" onchange="handleImageUpload(event)">
+                <input type="file" id="videoInput" class="file-input" accept="video/*" onchange="handleVideoUpload(event)">
+                
+                <button class="media-btn" onclick="document.getElementById('imageInput').click()" title="Upload Image">
+                    🖼️
+                </button>
+                <button class="media-btn" onclick="document.getElementById('videoInput').click()" title="Upload Video">
+                    🎥
+                </button>
+                
+                <div style="flex: 1; display: flex; flex-direction: column;">
+                    <div id="uploadPreview" style="display: none;"></div>
+                    <textarea 
+                        id="messageInput" 
+                        class="message-input" 
+                        placeholder="Type your message... (Press Enter to send, Shift+Enter for new line)"
+                        rows="1"
+                        onkeydown="handleKeyPress(event)"
+                        oninput="handleTyping()"
+                    ></textarea>
+                </div>
+                
+                <button class="send-btn" id="sendBtn" onclick="sendMessage()">Send</button>
+            </div>
+        </div>
+        
+        <div class="online-users">
+            <h3>🟢 Online Users</h3>
+            <div id="onlineUsersList">
+                <!-- Online users will be added here -->
+            </div>
+        </div>
+    </div>
+
+    <div id="imageModal" class="modal" onclick="closeModal()">
+        <span class="close-modal">&times;</span>
+        <div class="modal-content">
+            <img class="modal-image" id="modalImage">
+        </div>
+    </div>
+
+    <!-- Actions Menu Template (hidden by default) -->
+    <div id="actionsMenu" class="actions-menu">
+        <button class="action-item" onclick="editMessage()">
+            <span class="icon">✏️</span>
+            Edit
+        </button>
+        <button class="action-item" onclick="copyMessage()">
+            <span class="icon">📋</span>
+            Copy
+        </button>
+        <button class="action-item" onclick="replyToMessage()">
+            <span class="icon">↩️</span>
+            Reply
+        </button>
+        <button class="action-item" onclick="addReaction()">
+            <span class="icon">😊</span>
+            React
+        </button>
+        <button class="action-item" onclick="starMessage()">
+            <span class="icon">⭐</span>
+            Star
+        </button>
+        <button class="action-item danger" onclick="deleteMessage()">
+            <span class="icon">🗑️</span>
+            Delete
+        </button>
+    </div>
+
+    <!-- Other Actions Menu Template (for other people's messages) -->
+    <div id="otherActionsMenu" class="actions-menu">
+        <button class="action-item" onclick="replyToOtherMessage()">
+            <span class="icon">↩️</span>
+            Reply
+        </button>
+        <button class="action-item" onclick="addReaction()">
+            <span class="icon">😊</span>
+            React
+        </button>
+    </div>
+
+    <!-- Settings Panel -->
+    <div class="overlay" id="settingsOverlay" onclick="toggleSettings()"></div>
+    <div class="settings-panel" id="settingsPanel">
+        <div class="settings-header">
+            <h2>⚙️ Settings</h2>
+            <button class="close-settings" onclick="toggleSettings()">&times;</button>
+        </div>
+        <div class="settings-content">
+            <!-- Appearance Settings -->
+            <div class="setting-group">
+                <h3>🎨 Appearance</h3>
+                
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">Dark Mode</div>
+                        <div class="setting-description">Toggle dark theme for better night viewing</div>
+                    </div>
+                    <div class="toggle-switch" id="darkModeToggle" onclick="toggleDarkMode()"></div>
+                </div>
+
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">Font Size</div>
+                        <div class="setting-description">Adjust text size for better readability</div>
+                    </div>
+                    <select class="setting-select" id="fontSizeSelect" onchange="changeFontSize(this.value)">
+                        <option value="small">Small</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="large">Large</option>
+                        <option value="xlarge">Extra Large</option>
+                    </select>
+                </div>
+
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">Message Density</div>
+                        <div class="setting-description">Control spacing between messages</div>
+                    </div>
+                    <select class="setting-select" id="densitySelect" onchange="changeMessageDensity(this.value)">
+                        <option value="compact">Compact</option>
+                        <option value="normal" selected>Normal</option>
+                        <option value="comfortable">Comfortable</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Chat Settings -->
+            <div class="setting-group">
+                <h3>💬 Chat Settings</h3>
+                
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">Profanity Filter</div>
+                        <div class="setting-description">Automatically filter inappropriate language</div>
+                    </div>
+                    <div class="toggle-switch active" id="profanityToggle" onclick="toggleProfanityFilter()"></div>
+                </div>
+
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">Show Timestamps</div>
+                        <div class="setting-description">Display time stamps on messages</div>
+                    </div>
+                    <div class="toggle-switch active" id="timestampsToggle" onclick="toggleTimestamps()"></div>
+                </div>
+
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">Sound Effects</div>
+                        <div class="setting-description">Play sounds for new messages</div>
+                    </div>
+                    <div class="toggle-switch" id="soundToggle" onclick="toggleSound()"></div>
+                </div>
+
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">Typing Indicators</div>
+                        <div class="setting-description">Show when others are typing</div>
+                    </div>
+                    <div class="toggle-switch active" id="typingToggle" onclick="toggleTypingIndicators()"></div>
+                </div>
+            </div>
+
+            <!-- Notification Settings -->
+            <div class="setting-group">
+                <h3>🔔 Notifications</h3>
+                
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">Desktop Notifications</div>
+                        <div class="setting-description">Show browser notifications for new messages</div>
+                    </div>
+                    <div class="toggle-switch" id="desktopToggle" onclick="toggleDesktopNotifications()"></div>
+                </div>
+
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">Mention Alerts</div>
+                        <div class="setting-description">Get notified when someone mentions you</div>
+                    </div>
+                    <div class="toggle-switch active" id="mentionToggle" onclick="toggleMentionAlerts()"></div>
+                </div>
+
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">Message Preview</div>
+                        <div class="setting-description">Show message content in notifications</div>
+                    </div>
+                    <div class="toggle-switch" id="previewToggle" onclick="toggleMessagePreview()"></div>
+                </div>
+            </div>
+
+            <!-- Privacy Settings -->
+            <div class="setting-group">
+                <h3>🔒 Privacy</h3>
+                
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">Read Receipts</div>
+                        <div class="setting-description">Let others know when you've read messages</div>
+                    </div>
+                    <div class="toggle-switch active" id="readReceiptsToggle" onclick="toggleReadReceipts()"></div>
+                </div>
+
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">Online Status</div>
+                        <div class="setting-description">Show when you're online</div>
+                    </div>
+                    <div class="toggle-switch active" id="onlineStatusToggle" onclick="toggleOnlineStatus()"></div>
+                </div>
+
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">Typing Privacy</div>
+                        <div class="setting-description">Hide your typing activity from others</div>
+                    </div>
+                    <div class="toggle-switch" id="typingPrivacyToggle" onclick="toggleTypingPrivacy()"></div>
+                </div>
+            </div>
+
+            <!-- Data & Storage -->
+            <div class="setting-group">
+                <h3>💾 Data & Storage</h3>
+                
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">Clear Chat History</div>
+                        <div class="setting-description">Remove all stored messages</div>
+                    </div>
+                    <button class="leave-btn" onclick="clearChatHistory()">Clear</button>
+                </div>
+
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">Export Chat</div>
+                        <div class="setting-description">Download your chat history</div>
+                    </div>
+                    <button class="send-btn" onclick="exportChat()">Export</button>
+                </div>
+
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">Reset Settings</div>
+                        <div class="setting-description">Restore default settings</div>
+                    </div>
+                    <button class="leave-btn" onclick="resetSettings()">Reset</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

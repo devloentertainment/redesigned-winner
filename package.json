@@ -1,0 +1,26 @@
+{
+  "name": "chatroom-app",
+  "version": "1.0.0",
+  "description": "Real-time chatroom application with 24/7 online functionality",
+  "main": "index.html",
+  "scripts": {
+    "start": "node server.js",
+    "build": "echo 'No build step needed'",
+    "dev": "node server.js",
+    "netlify:dev": "netlify dev",
+    "deploy": "netlify deploy --prod --dir=.",
+    "deploy:draft": "netlify deploy --dir=.",
+    "login": "netlify login"
+  },
+  "keywords": [
+    "chatroom",
+    "websocket",
+    "real-time",
+    "netlify"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "ws": "^8.20.0"
+  }
+}

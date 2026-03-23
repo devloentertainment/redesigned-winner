@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatroom - Join</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            background: white;
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 2rem;
+            font-size: 2.5rem;
+            font-weight: 300;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #555;
+            font-weight: 500;
+            text-align: left;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e1e1e1;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .join-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+
+        .join-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .join-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .emoji-picker {
+            margin-top: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .emoji-option {
+            display: inline-block;
+            padding: 0.5rem;
+            margin: 0.2rem;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: background-color 0.2s;
+        }
+
+        .emoji-option:hover {
+            background-color: #f0f0f0;
+        }
+
+        .emoji-option.selected {
+            background-color: #667eea;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Join Chatroom</h1>
+        <form id="joinForm">
+            <div class="form-group">
+                <label for="username">Choose your username:</label>
+                <input type="text" id="username" name="username" placeholder="Enter your name" required maxlength="20">
+            </div>
+            <div class="form-group">
+                <label>Choose your avatar:</label>
+                <div class="emoji-picker" id="emojiPicker">
+                    <span class="emoji-option" data-emoji="😀">😀</span>
+                    <span class="emoji-option" data-emoji="😎">😎</span>
+                    <span class="emoji-option" data-emoji="🤖">🤖</span>
+                    <span class="emoji-option" data-emoji="👻">👻</span>
+                    <span class="emoji-option" data-emoji="🦄">🦄</span>
+                    <span class="emoji-option" data-emoji="🐱">🐱</span>
+                    <span class="emoji-option" data-emoji="🐶">🐶</span>
+                    <span class="emoji-option" data-emoji="🦊">🦊</span>
+                </div>
+            </div>
+            <button type="submit" class="join-btn">Join Chatroom</button>
+        </form>
+    </div>
+
+    <script>
+        let selectedEmoji = '😀';
+        
+        // Handle emoji selection
+        document.querySelectorAll('.emoji-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.emoji-option').forEach(opt => opt.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedEmoji = this.dataset.emoji;
+            });
+        });
+
+        // Set first emoji as selected by default
+        document.querySelector('.emoji-option').classList.add('selected');
+
+        // Handle form submission
+        document.getElementById('joinForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            
+            if (username) {
+                // Store user data in localStorage
+                localStorage.setItem('chatroom_user', JSON.stringify({
+                    username: username,
+                    avatar: selectedEmoji,
+                    joinedAt: new Date().toISOString()
+                }));
+                
+                // Redirect to chatroom
+                window.location.href = 'chatroom.html';
+            }
+        });
+
+        // Check if user already exists
+        window.addEventListener('load', function() {
+            const existingUser = localStorage.getItem('chatroom_user');
+            if (existingUser) {
+                const user = JSON.parse(existingUser);
+                document.getElementById('username').value = user.username;
+                // Find and select the stored emoji
+                document.querySelectorAll('.emoji-option').forEach(opt => {
+                    opt.classList.remove('selected');
+                    if (opt.dataset.emoji === user.avatar) {
+                        opt.classList.add('selected');
+                        selectedEmoji = user.avatar;
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
